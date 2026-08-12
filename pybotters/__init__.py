@@ -3,6 +3,7 @@ from __future__ import annotations
 from .__version__ import __version__
 from .auth import Auth
 from .client import Client, FetchResult, NotJSONContent
+from .models.alpaca import AlpacaDataStore
 from .models.binance import (
     BinanceCOINMDataStore,
     BinanceSpotDataStore,
@@ -40,6 +41,7 @@ __all__: tuple[str, ...] = (
     "StoreChange",
     "StoreStream",
     # models
+    "AlpacaDataStore",
     "BinanceCOINMDataStore",
     "BinanceSpotDataStore",
     "BinanceUSDSMDataStore",

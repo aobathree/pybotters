@@ -743,6 +743,29 @@ class Auth:
 
                 break
 
+    @staticmethod
+    async def alpaca(ws: ClientWebSocketResponse) -> None:
+        key: str = ws._response._session.__dict__["_apis"][
+            AuthHosts.items[ws._response.url.host].name
+        ][0]
+        secret: bytes = ws._response._session.__dict__["_apis"][
+            AuthHosts.items[ws._response.url.host].name
+        ][1]
+
+        await ws.send_json({"action": "auth", "key": key, "secret": secret.decode()})
+
+        # Server messages arrive as arrays. Skip the initial
+        # [{"T":"success","msg":"connected"}] and wait for the auth result.
+        async for msg in ws:
+            data: object = msg.json()
+            if isinstance(data, list) and data and isinstance(data[0], dict):
+                head = data[0]
+                if head.get("T") == "success" and head.get("msg") == "authenticated":
+                    break
+                elif head.get("T") == "error":
+                    logger.warning(data)
+                    break
+
 
 @dataclass
 class Item:
@@ -806,6 +829,8 @@ class AuthHosts:
         "connect.okcoin.jp": Item("okj", Auth.okj),
         "api-cloud.bittrade.co.jp": Item("bittrade", Auth.bittrade),
         "stream.coincheck.com": Item("coincheck", Auth.coincheck),
+        "stream.data.alpaca.markets": Item("alpaca", Auth.alpaca),
+        "stream.data.sandbox.alpaca.markets": Item("alpaca", Auth.alpaca),
     }
 
 

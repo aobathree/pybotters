@@ -126,6 +126,10 @@ def mock_session(mocker: pytest_mock.MockerFixture):
         "hyperliquid_testnet": (
             "0x0123456789012345678901234567890123456789012345678901234567890123",
         ),
+        "alpaca": (
+            "PKZ1CBQKQOB0M2DUO86V",
+            b"ZBHiHmjMxEgpDcm0M4YoSMTP3pXlDhbSCf7s4kEV",
+        ),
     }
     assert set(apis.keys()) == set(
         item.name if isinstance(item.name, str) else item.name.__name__
@@ -1769,3 +1773,28 @@ def test_hyperliquid(mock_session, test_input, expected):
         kwargs["data"] = json.loads(kwargs["data"].decode())
 
     assert {"args": args, "kwargs": kwargs} == expected
+
+
+def test_alpaca(mock_session):
+    args = (
+        "GET",
+        URL("https://paper-api.alpaca.markets/v2/account"),
+    )
+    kwargs = {
+        "data": None,
+        "headers": CIMultiDict(),
+        "session": mock_session,
+    }
+    expected_args = (
+        "GET",
+        URL("https://paper-api.alpaca.markets/v2/account"),
+    )
+    expected_headers = CIMultiDict(
+        {
+            "APCA-API-KEY-ID": "PKZ1CBQKQOB0M2DUO86V",
+            "APCA-API-SECRET-KEY": "ZBHiHmjMxEgpDcm0M4YoSMTP3pXlDhbSCf7s4kEV",
+        }
+    )
+    args = pybotters.auth.Auth.alpaca(args, kwargs)
+    assert args == expected_args
+    assert kwargs["headers"] == expected_headers

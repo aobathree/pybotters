@@ -535,6 +535,24 @@ class Auth:
 
         return args
 
+    @staticmethod
+    def alpaca(args: tuple[str, URL], kwargs: dict[str, Any]) -> tuple[str, URL]:
+        url: URL = args[1]
+        headers: CIMultiDict = kwargs["headers"]
+
+        session: aiohttp.ClientSession = kwargs["session"]
+        key: str = session.__dict__["_apis"][Hosts.items[url.host].name][0]
+        secret: bytes = session.__dict__["_apis"][Hosts.items[url.host].name][1]
+
+        headers.update(
+            {
+                "APCA-API-KEY-ID": key,
+                "APCA-API-SECRET-KEY": secret.decode(),
+            }
+        )
+
+        return args
+
 
 @dataclass
 class Item:
@@ -591,6 +609,9 @@ class Hosts:
         "api-cloud.bittrade.co.jp": Item("bittrade", Auth.bittrade),
         "api.hyperliquid.xyz": Item("hyperliquid", Auth.hyperliquid),
         "api.hyperliquid-testnet.xyz": Item("hyperliquid_testnet", Auth.hyperliquid),
+        "api.alpaca.markets": Item("alpaca", Auth.alpaca),
+        "paper-api.alpaca.markets": Item("alpaca", Auth.alpaca),
+        "data.alpaca.markets": Item("alpaca", Auth.alpaca),
     }
 
 
